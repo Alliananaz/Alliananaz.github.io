@@ -14,13 +14,88 @@ import dino_gif from "../../assets/images/dinocropGIF.gif";
    from this array, so it works with any number of projects.
 
    Shape: { title, year, file?, exposure?, thumb?, images?: [],
-            body: [{ h, p: string | string[] }], tags?: [], specs?: [[key, value]],
+            body: [{ h, p: para | para[] }], tags?: [], specs?: [[key, value]],
             repo?, live?, info? }   (info: a page with more about the project)
+   A para is a string, or { b, t } for a paragraph that starts with a bold
+   label (b) followed by the text (t).
    Missing `file` falls back to IMG_0NN.JPG; empty exposure / tags / specs /
    links are left out of the panel.
    With several `images`, the print cycles through them on hover.
 ---------------------------------------------------------------------------- */
 const PROJECTS = [
+  {
+    title: "Edutopia",
+    year: "2026",
+    exposure: "f/4 · 1/200 · ISO 160",
+    // TODO: replace the placeholder screenshots in public/edutopia/.
+    thumb: "/edutopia/screenshot-1.svg",
+    images: [
+      "/edutopia/screenshot-1.svg",
+      "/edutopia/screenshot-2.svg",
+      "/edutopia/screenshot-3.svg",
+    ],
+    body: [
+      {
+        h: "ABOUT",
+        p: "A DHIS2 app that helps school inspectors run visits, count resources and request what's missing.",
+      },
+      {
+        h: "THE CASE",
+        p: [
+          "In the fictional country of Edutopia, many schools lack qualified teachers and basics like desks, seats, toilets and textbooks, while others have a surplus. School inspection is meant to spread resources fairly and support head teachers. In practice, inspectors used paper forms or Excel sheets, reports took up to three months, and each visit started from scratch with no link to the last one.",
+          "The Ministry of Education wanted a digital tool for inspectors, built on DHIS2, the national education data system. Many inspectors are newly recruited with mixed digital skills, and travel by motorbike on muddy roads. The core requirement was an inspection form with validation and feedback. Each group then picked exactly two extra features.",
+        ],
+      },
+      {
+        h: "OUR FEATURES",
+        p: [
+          "We chose these two because they use the same data and form one flow: count resources, see shortages, act on them.",
+          { b: "Resource count:", t: "schools count books, chairs, desks and teachers each year, usually on paper. Inspectors enter the count in the app, compare it with the last census or count, and big changes are shown as percentages." },
+          { b: "Resource requests:", t: "when a school is short on books or chairs, the inspector sees resource-per-learner ratios and surplus at nearby schools in the same district, and can request a transfer." },
+          "We left out offline mode on purpose. Syncing and data conflicts were too risky to do well in the time, so we made the app robust on unstable networks instead. Forms keep their data if a submit fails, errors offer a retry, and the app fetches only what it needs to save mobile data.",
+        ],
+      },
+      {
+        h: "MY ROLE",
+        p: "All-rounder in a team of five. I coded features, took part in the design, ran usability tests and led the refactoring.",
+      },
+      {
+        h: "WORKING METHOD",
+        p: "Weekly sprints with a kanban board, peer review on every pull request, and a decision log for every change in direction. We tested with users and ran a heuristic evaluation. We used AI tools throughout, but all design and technical decisions were our own.",
+      },
+      {
+        h: "KEY FEATURES",
+        p: [
+          { b: "Guided visits:", t: "step by step, with progress shown in a side panel." },
+          { b: "Last visit vs. today:", t: "previous answers next to today's." },
+          { b: "Smart warnings:", t: "flags changes of 50% or more and at least 3 units, so typos like 20 → 200 stand out without nagging about 1 → 2 toilets. It warns but never blocks, since the inspector knows the school." },
+          { b: "Required basics:", t: "core questions must be answered, so every visit can be compared with the next." },
+          { b: "Made for the field:", t: "big buttons for tablets, built with the DHIS2 design system." },
+        ],
+      },
+      {
+        h: "TAKEAWAY: YOU NEVER BUILD ALONE",
+        p: [
+          "Building on DHIS2 taught me how platform ecosystems work in practice. Through functional partitioning, we owned the presentation and app logic, while DHIS2 owned data access and storage. This gave us valuable ignorance: we didn't need to understand the platform's internals to build on it, so we could focus on the inspector instead of the infrastructure.",
+          "We reached the platform through its boundary resources: the Web API, the App Runtime and the UI library. They empowered us, but they also shaped what we could build. When the design system had no yellow tag, we built our own in DHIS2's palette. That solved the problem, but every custom component means own components, own maintenance.",
+          "Modularity also had downsides: double work, slower calls, hard limits and dependence on the platform. This reflects the tension between generativity and control. DHIS2 is generative, open for anyone to build apps on. But it keeps control through its data model, such as required fields, option sets and IDs. We could innovate freely only within those rules.",
+          "The clearest trade-off came at the end. We could have used the analytics API instead of calculating ratios ourselves, which would move less data and scale beyond one district. But analytics updates nightly, which isn't fresh enough during a visit. We chose fresh data for the inspector over scale.",
+          "My biggest lesson is that on a platform, every choice trades what the platform gives you against what it limits. Good work means knowing those boundaries and building the best experience within them.",
+        ],
+      },
+    ],
+    tags: ["DHIS2 App Runtime", "DHIS2 UI", "DHIS2 Web API"],
+    specs: [
+      ["ROLE", "All-rounder"],
+      ["CONTEXT", "IN5320 – Development in Platform Ecosystems"],
+      ["PERIOD", "2026"],
+      ["TEAM", "Group 10 · 5 people"],
+      ["STATUS", "Completed"],
+    ],
+    // TODO: add links. Each button only shows once its link is filled in.
+    repo: "",
+    live: "",
+  },
   {
     title: "SolMate",
     year: "2025",
@@ -443,7 +518,13 @@ export default function Portfolio() {
                     </h3>
                     {[].concat(section.p).map((para, i) => (
                       <p key={i} className="m-0 text-sm leading-[1.7] text-ink-body [text-wrap:pretty]">
-                        {para}
+                        {typeof para === "string" ? (
+                          para
+                        ) : (
+                          <>
+                            <strong className="font-bold text-ink">{para.b}</strong> {para.t}
+                          </>
+                        )}
                       </p>
                     ))}
                   </section>
