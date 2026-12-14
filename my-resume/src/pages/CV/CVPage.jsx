@@ -163,14 +163,25 @@ const SECTIONS = [
   },
   {
     title: "Positions & Volunteering",
-    span: "2025 — 2026",
+    span: "2025 — NOW",
     entries: [
+      {
+        title: "Shift Lead / Coffee Master",
+        sub: "CYB – Cybernetisk Selskab",
+        when: "Aug 2026 – Present",
+        tag: "OSLO",
+        bullets: [
+          "Volunteer member of the café group – weekly operations, coffee making and training new volunteers.",
+        ],
+      },
       {
         title: "Board Member",
         sub: "VIFI – Volleyball Club at the Department of Informatics",
-        when: "Feb – Jun 2026",
+        when: "Feb 2026 – Present",
         tag: "OSLO",
-        bullets: [],
+        bullets: [
+          "Helps organise practices, tournaments and social events.",
+        ],
       },
       {
         title: "Volunteer",
@@ -324,14 +335,25 @@ const SECTIONS_NO = [
   },
   {
     title: "Verv og frivillighet",
-    span: "2025 — 2026",
+    span: "2025 — NÅ",
     entries: [
       {
-        title: "Styremedlem",
-        sub: "VIFI – Volleyballklubben ved Institutt for informatikk",
-        when: "feb. – juni 2026",
+        title: "Skiftleder / Kaffemester",
+        sub: "CYB – Cybernetisk Selskab",
+        when: "aug. 2026 – nå",
         tag: "OSLO",
-        bullets: [],
+        bullets: [
+          "Foreningsintern i kafégruppen – ukentlig drift, kaffetilberedning og opplæring.",
+        ],
+      },
+      {
+        title: "Styremedlem",
+        sub: "VIFI – Volleyballforening ved Institutt for informatikk",
+        when: "feb. 2026 – nå",
+        tag: "OSLO",
+        bullets: [
+          "Hjelper med å organisere treninger, turneringer og sosiale arrangementer.",
+        ],
       },
       {
         title: "Frivillig",
