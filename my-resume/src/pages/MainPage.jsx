@@ -1,12 +1,41 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import useCameraTheme from "../hooks/useCameraTheme";
+import useLanguage from "../hooks/useLanguage";
 
 const MENU = [
-  { label: "HOME", path: "/" },
-  { label: "PROJECTS", path: "/projects" },
-  { label: "RESUME", path: "/resume" },
+  { label: { en: "HOME", no: "HJEM" }, path: "/" },
+  { label: { en: "PROJECTS", no: "PROSJEKTER" }, path: "/projects" },
+  { label: { en: "RESUME", no: "CV" }, path: "/resume" },
 ];
+
+/* Screen and label text for each language. The camera's printed hardware
+   markings (DSC-AN14, PWR, MODE, MOVIE, OK, DELETE / PLAY) stay as they are,
+   like on a real camera. */
+const UI = {
+  en: {
+    light: "LIGHT",
+    dark: "DARK",
+    hint: "▲▼ SELECT · OK ENTER",
+    nav: "Main navigation",
+    toTheme: (light) => `Switch to ${light ? "dark" : "light"} mode`,
+    rec: (on) => (on ? "Stop recording" : "Start recording"),
+    prev: "Previous menu item",
+    next: "Next menu item",
+    open: (label) => `Open ${label}`,
+  },
+  no: {
+    light: "LYS",
+    dark: "MØRK",
+    hint: "▲▼ VELG · OK ÅPNE",
+    nav: "Hovednavigasjon",
+    toTheme: (light) => `Bytt til ${light ? "mørk" : "lys"} modus`,
+    rec: (on) => (on ? "Stopp opptak" : "Start opptak"),
+    prev: "Forrige menyvalg",
+    next: "Neste menyvalg",
+    open: (label) => `Åpne ${label}`,
+  },
+};
 
 /* The camera is drawn against a fixed design grid, and `--u` is the size of
    one design pixel: it shrinks to fit whichever viewport axis is tightest and
@@ -37,7 +66,9 @@ const ROUND_BTN =
   "shadow-[0_4px_8px_rgba(0,0,0,.4),inset_0_1px_0_rgba(255,255,255,.22)] active:translate-y-px";
 
 const DPAD_BTN =
-  " flex items-center justify-center text-[max(8px,calc(17*var(--u)))] text-[#dcdde0]";
+  " flex items-center justify-center text-[max(8px,calc(17*var(--u)))]";
+/* Inline so it beats `text-inherit` in BTN (see the menu items). */
+const DPAD_STYLE = { color: "#f4f5f7" };
 
 const CAPTION = "text-[max(6px,calc(10*var(--u)))] tracking-[.12em] text-[#74777d]";
 
@@ -47,6 +78,10 @@ function Home() {
   // Site-wide light/dark choice, shared with the CV and Projects pages.
   const [dark, toggleTheme] = useCameraTheme();
   const light = !dark;
+  // Site-wide language choice (Norwegian by default), set on the CV and
+  // Projects pages.
+  const [lang] = useLanguage();
+  const t = UI[lang];
   const [recording, setRecording] = useState(false);
 
   // Keep the latest selection available inside the keydown listener.
@@ -141,7 +176,7 @@ function Home() {
                 className={`${HUD} top-[calc(12*var(--u))] left-[calc(12*var(--u))] ${hudText}`}
               >
                 <span className="rounded-[2px] border border-[rgba(240,180,41,.6)] px-[calc(6*var(--u))] py-px text-[rgba(240,180,41,.9)]">
-                  {light ? "LIGHT" : "DARK"}
+                  {light ? t.light : t.dark}
                 </span>
                 <span>F2.8 · 1/60 · ISO 400</span>
               </div>
@@ -168,7 +203,7 @@ function Home() {
               <div
                 className={`${HUD} bottom-[calc(12*var(--u))] left-[calc(12*var(--u))] ${hudText}`}
               >
-                <span>▲▼ SELECT · OK ENTER</span>
+                <span>{t.hint}</span>
               </div>
 
               {/* HUD — bottom-right */}
@@ -200,7 +235,7 @@ function Home() {
               {/* Menu */}
               <nav
                 className="absolute inset-0 flex flex-col justify-center gap-[calc(2*var(--u))] pr-[calc(12*var(--u))] pl-[12%]"
-                aria-label="Main navigation"
+                aria-label={t.nav}
               >
                 {MENU.map((item, index) => {
                   const isSelected = selected === index;
@@ -242,7 +277,7 @@ function Home() {
                       >
                         ▸
                       </span>
-                      <span>{item.label}</span>
+                      <span>{item.label[lang]}</span>
                     </button>
                   );
                 })}
@@ -289,15 +324,17 @@ function Home() {
                 className={
                   BTN +
                   ROUND_BTN +
-                  " text-[max(6px,calc(10*var(--u)))] tracking-[.1em] text-[#1a1c1f]"
+                  " text-[max(6px,calc(10*var(--u)))] tracking-[.1em]"
                 }
+                // Inline so it beats `text-inherit` in BTN (see the menu items).
+                style={{ color: "#e8e9ec" }}
                 onClick={toggleTheme}
                 aria-pressed={light}
-                aria-label={`Switch to ${light ? "dark" : "light"} mode`}
+                aria-label={t.toTheme(light)}
               >
                 MODE
               </button>
-              <span className={CAPTION}>{light ? "LIGHT" : "DARK"}</span>
+              <span className={CAPTION}>{light ? t.light : t.dark}</span>
             </div>
 
             <div className="flex flex-col items-center gap-[calc(8*var(--u))]">
@@ -306,7 +343,7 @@ function Home() {
                 className={BTN + ROUND_BTN}
                 onClick={toggleRecording}
                 aria-pressed={recording}
-                aria-label={recording ? "Stop recording" : "Start recording"}
+                aria-label={t.rec(recording)}
               >
                 <span
                   className={
@@ -332,32 +369,36 @@ function Home() {
               <button
                 type="button"
                 className={BTN + DPAD_BTN + " col-start-2 row-start-1"}
+                style={DPAD_STYLE}
                 onClick={moveBack}
-                aria-label="Previous menu item"
+                aria-label={t.prev}
               >
                 ▲
               </button>
               <button
                 type="button"
                 className={BTN + DPAD_BTN + " col-start-1 row-start-2"}
+                style={DPAD_STYLE}
                 onClick={moveBack}
-                aria-label="Previous menu item"
+                aria-label={t.prev}
               >
                 ◀
               </button>
               <button
                 type="button"
                 className={BTN + DPAD_BTN + " col-start-3 row-start-2"}
+                style={DPAD_STYLE}
                 onClick={moveForward}
-                aria-label="Next menu item"
+                aria-label={t.next}
               >
                 ▶
               </button>
               <button
                 type="button"
                 className={BTN + DPAD_BTN + " col-start-2 row-start-3"}
+                style={DPAD_STYLE}
                 onClick={moveForward}
-                aria-label="Next menu item"
+                aria-label={t.next}
               >
                 ▼
               </button>
@@ -368,12 +409,14 @@ function Home() {
               className={
                 BTN +
                 " absolute top-1/2 left-1/2 flex size-[calc(78*var(--u))] -translate-x-1/2 -translate-y-1/2 " +
-                "items-center justify-center rounded-full text-[max(7px,calc(15*var(--u)))] tracking-[.12em] text-[#e8e9ec] " +
+                "items-center justify-center rounded-full text-[max(7px,calc(15*var(--u)))] tracking-[.12em] " +
                 "bg-[radial-gradient(120%_120%_at_30%_20%,#34363b_0%,#191b1f_60%,#0d0e11_100%)] " +
                 "shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_3px_7px_rgba(0,0,0,.55)] active:scale-[.98]"
               }
+              // Inline so it beats `text-inherit` in BTN (see the menu items).
+              style={{ color: "#f4f5f7" }}
               onClick={() => selectItem()}
-              aria-label={`Open ${MENU[selected].label}`}
+              aria-label={t.open(MENU[selected].label[lang])}
             >
               OK
             </button>

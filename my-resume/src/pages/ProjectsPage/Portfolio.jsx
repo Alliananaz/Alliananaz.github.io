@@ -1,19 +1,18 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import useCameraTheme from "../../hooks/useCameraTheme";
+import useLanguage from "../../hooks/useLanguage";
+import LangToggle from "../../components/LangToggle";
 import milkcarton_tn from "../../assets/images/milkcarton_tn.png";
 import dino_tn from "../../assets/images/dino_tn.png";
 import xhotel_tn from "../../assets/images/xhotel_tn.png";
-import solmate_tn from "../../assets/images/solmate2_tn.png";
-import solmate_logo from "../../assets/images/solmate_tn.png";
-import milkcarton_crop from "../../assets/images/milkcarton_crop_tn.png";
 import dino_gif from "../../assets/images/dinocropGIF.gif";
 
 /* ----------------------------------------------------------------------------
    Project content. The strip, the counter and the print panel are all derived
    from this array, so it works with any number of projects.
 
-   Shape: { title, year, file?, exposure?, thumb?, images?: [],
+   Shape: { title, year, file?, exposure?, thumb?, images?: [], padded?,
             body: [{ h, p: para | para[] }], tags?: [], specs?: [[key, value]],
             repo?, live?, info? }   (info: a page with more about the project)
    A para is a string, or { b, t } for a paragraph that starts with a bold
@@ -21,19 +20,28 @@ import dino_gif from "../../assets/images/dinocropGIF.gif";
    Missing `file` falls back to IMG_0NN.JPG; empty exposure / tags / specs /
    links are left out of the panel.
    With several `images`, the print cycles through them on hover.
+   `padded` insets the images from the print's edges (for full-bleed
+   screenshots). `extra: { h, file?, images }` adds a second slideshow with
+   its own heading below the description.
+   `no: { title?, body, specs, extra?: { h } }` holds the Norwegian text; its
+   fields replace the English ones when the site is in Norwegian.
 ---------------------------------------------------------------------------- */
 const PROJECTS = [
   {
     title: "Edutopia",
     year: "2026",
     exposure: "f/4 · 1/200 · ISO 160",
-    // TODO: replace the placeholder screenshots in public/edutopia/.
-    thumb: "/edutopia/screenshot-1.svg",
+    thumb: "/edutopia/01-choose-a-school-framed.webp",
     images: [
-      "/edutopia/screenshot-1.svg",
-      "/edutopia/screenshot-2.svg",
-      "/edutopia/screenshot-3.svg",
+      "/edutopia/01-choose-a-school-framed.webp",
+      "/edutopia/02-school-overview-framed.webp",
+      "/edutopia/03-inspection-framed.webp",
+      "/edutopia/04-review-and-submit-framed.webp",
+      "/edutopia/05-resource-count-framed.webp",
+      "/edutopia/06-request-resources-step1-framed.webp",
+      "/edutopia/07-request-resources-step2-framed.webp",
     ],
+    padded: true,
     body: [
       {
         h: "ABOUT",
@@ -84,7 +92,7 @@ const PROJECTS = [
         ],
       },
     ],
-    tags: ["DHIS2 App Runtime", "DHIS2 UI", "DHIS2 Web API"],
+    tags: ["DHIS2 App Runtime", "DHIS2 UI", "DHIS2 Web API", "Claude"],
     specs: [
       ["ROLE", "All-rounder"],
       ["CONTEXT", "IN5320 – Development in Platform Ecosystems"],
@@ -95,13 +103,73 @@ const PROJECTS = [
     // TODO: add links. Each button only shows once its link is filled in.
     repo: "",
     live: "",
+    no: {
+      body: [
+        {
+          h: "OM",
+          p: "En DHIS2-app som hjelper skoleinspektører med å gjennomføre besøk, telle ressurser og be om det som mangler.",
+        },
+        {
+          h: "CASEN",
+          p: [
+            "I det fiktive landet Edutopia mangler mange skoler kvalifiserte lærere og det mest grunnleggende, som pulter, stoler, toaletter og lærebøker, mens andre har overskudd. Skoleinspeksjon skal fordele ressursene rettferdig og støtte rektorene. I praksis brukte inspektørene papirskjemaer eller Excel-ark, rapportene tok opptil tre måneder, og hvert besøk startet på nytt uten kobling til det forrige.",
+            "Utdanningsdepartementet ønsket et digitalt verktøy for inspektørene, bygget på DHIS2, landets nasjonale system for utdanningsdata. Mange inspektører er nyansatte med varierende digitale ferdigheter, og reiser på motorsykkel langs gjørmete veier. Kjernekravet var et inspeksjonsskjema med validering og tilbakemelding. Hver gruppe valgte deretter nøyaktig to ekstra funksjoner.",
+          ],
+        },
+        {
+          h: "VÅRE FUNKSJONER",
+          p: [
+            "Vi valgte disse to fordi de bruker de samme dataene og danner én flyt: tell ressursene, se manglene, gjør noe med dem.",
+            { b: "Ressurstelling:", t: "skolene teller bøker, stoler, pulter og lærere hvert år, vanligvis på papir. Inspektøren registrerer tellingen i appen, sammenligner den med forrige skoletelling eller telling, og store endringer vises i prosent." },
+            { b: "Ressursforespørsler:", t: "når en skole mangler bøker eller stoler, ser inspektøren ressurser per elev og overskudd ved nærliggende skoler i samme distrikt, og kan be om en overføring." },
+            "Vi utelot frakoblet modus med vilje. Synkronisering og datakonflikter var for risikabelt å få til godt på den tiden vi hadde, så i stedet gjorde vi appen robust på ustabilt nett. Skjemaer beholder dataene hvis en innsending feiler, feilmeldinger lar deg prøve igjen, og appen henter bare det den trenger for å spare mobildata.",
+          ],
+        },
+        {
+          h: "MIN ROLLE",
+          p: "Allrounder i et team på fem. Jeg kodet funksjoner, var med på designet, gjennomførte brukertester og ledet refaktoreringen.",
+        },
+        {
+          h: "ARBEIDSMETODE",
+          p: "Ukentlige sprinter med kanban-tavle, kodegjennomgang av hver pull request og en beslutningslogg for hver retningsendring. Vi testet med brukere og gjennomførte en heuristisk evaluering. Vi brukte KI-verktøy underveis, men alle design- og tekniske beslutninger var våre egne.",
+        },
+        {
+          h: "NØKKELFUNKSJONER",
+          p: [
+            { b: "Veiledede besøk:", t: "steg for steg, med fremdriften vist i et sidepanel." },
+            { b: "Forrige besøk mot i dag:", t: "tidligere svar ved siden av dagens." },
+            { b: "Smarte advarsler:", t: "flagger endringer på 50 % eller mer og minst 3 enheter, slik at skrivefeil som 20 → 200 skiller seg ut uten mas om 1 → 2 toaletter. Appen advarer, men blokkerer aldri, siden inspektøren kjenner skolen." },
+            { b: "Påkrevde grunnspørsmål:", t: "kjernespørsmålene må besvares, slik at hvert besøk kan sammenlignes med det neste." },
+            { b: "Laget for feltarbeid:", t: "store knapper for nettbrett, bygget med DHIS2s designsystem." },
+          ],
+        },
+        {
+          h: "LÆRDOM: DU BYGGER ALDRI ALENE",
+          p: [
+            "Å bygge på DHIS2 lærte meg hvordan plattformøkosystemer fungerer i praksis. Gjennom funksjonell partisjonering eide vi presentasjonen og applogikken, mens DHIS2 eide datatilgang og lagring. Det ga oss verdifull uvitenhet (valuable ignorance): vi trengte ikke å forstå plattformens indre for å bygge på den, så vi kunne fokusere på inspektøren i stedet for infrastrukturen.",
+            "Vi nådde plattformen gjennom grenseressursene (boundary resources): Web API-et, App Runtime og UI-biblioteket. De ga oss muligheter, men de formet også hva vi kunne bygge. Da designsystemet ikke hadde en gul tag, laget vi vår egen i DHIS2s fargepalett. Det løste problemet, men egne komponenter betyr eget vedlikehold.",
+            "Modulariteten hadde også ulemper: dobbeltarbeid, tregere kall, harde begrensninger og avhengighet av plattformen. Dette speiler spenningen mellom generativitet og kontroll. DHIS2 er generativ, åpen for at hvem som helst kan bygge apper på den. Men den beholder kontrollen gjennom datamodellen sin, som påkrevde felt, option sets og ID-er. Vi kunne bare innovere fritt innenfor disse reglene.",
+            "Den tydeligste avveiningen kom på slutten. Vi kunne ha brukt analytics-API-et i stedet for å regne ut forholdstallene selv, noe som ville flyttet mindre data og skalert utover ett distrikt. Men analytics oppdateres hver natt, og det er ikke ferskt nok under et besøk. Vi valgte ferske data for inspektøren fremfor skalering.",
+            "Min største lærdom er at på en plattform veier hvert valg det plattformen gir deg opp mot det den begrenser. Godt arbeid handler om å kjenne disse grensene og bygge den beste opplevelsen innenfor dem.",
+          ],
+        },
+      ],
+      specs: [
+        ["ROLLE", "Allrounder"],
+        ["KONTEKST", "IN5320 – Utvikling i plattformøkosystemer"],
+        ["PERIODE", "2026"],
+        ["TEAM", "Gruppe 10 · 5 personer"],
+        ["STATUS", "Fullført"],
+      ],
+    },
   },
   {
     title: "SolMate",
     year: "2025",
     exposure: "f/2.8 · 1/60 · ISO 400",
-    thumb: solmate_tn,
-    images: [solmate_tn, solmate_logo],
+    thumb: "/solmate/solmate-two-phones.webp",
+    images: ["/solmate/solmate-two-phones.webp", "/solmate/solmate-flow-phones-only.webp"],
+    padded: true,
     body: [
       {
         h: "ABOUT THE PROJECT",
@@ -135,13 +203,60 @@ const PROJECTS = [
       ["TEAM", "Group"],
       ["STATUS", "Completed"],
     ],
+    no: {
+      body: [
+        {
+          h: "OM PROSJEKTET",
+          p: "SolMate ble utviklet som et gruppeprosjekt i IN2000 – Software Engineering med prosjektarbeid, der målet var å bygge en komplett applikasjon fra idé til ferdig produkt i løpet av et helt semester. Prosjektet vokste ut av et reelt behov: interessen for solcellepaneler øker, men det kan være vanskelig for huseiere å vurdere om en slik investering faktisk lønner seg for akkurat deres bolig. Vi ville lage et verktøy som gjorde denne vurderingen mer tilgjengelig, både for dem som allerede kjenner til solcellepaneler og for dem som vurderer det for første gang uten forkunnskaper.",
+        },
+        {
+          h: "MIN ROLLE",
+          p: [
+            "Som teamets designer hadde jeg et bredt ansvarsområde som strakk seg over hele prosessen. I innsiktsfasen var jeg med på å gjennomføre intervjuer, spørreundersøkelser og brukertester med deltakere som hadde ulik erfaring med solcellepaneler, for å sikre at løsningen fungerte både for nybegynnere og mer erfarne brukere.",
+            "Basert på denne innsikten hadde jeg ansvaret for UI-design, wireframing og prototyping i Figma, i tillegg til å utvikle appens brukerflyt og designsystem, som ga hele produktet en helhetlig og konsistent visuell identitet. Jeg var også med på selve frontend-implementasjonen. Det ga meg god forståelse for hvordan designbeslutninger fungerte i praksis når de skulle gjøres om til kode, og gjorde det lettere å designe løsninger som var realistiske å bygge innenfor prosjektets tidsramme.",
+          ],
+        },
+        {
+          h: "ARBEIDSMETODE",
+          p: "Gjennom hele prosjektet jobbet vi smidig, med Kanban for løpende oversikt over oppgaver og fremdrift, og Scrum for sprintplanlegging, møter og evaluering underveis. Det ga oss en tydelig struktur, samtidig som vi kunne tilpasse oss endringer i krav og prioriteringer. Jeg opplevde at kombinasjonen av Kanban og Scrum ga en god balanse mellom fleksibilitet i hverdagen og forutsigbarhet på tvers av sprintene.",
+        },
+        {
+          h: "DATAKILDER",
+          p: "Frost (MET) – værdata (gjennomsnittstemperatur, skydekke og snødekke) brukt til å beregne strømproduksjon og besparelser. PVGIS – data om solinnstråling. HvaKosterStrømmen – sanntids strømpriser for Norges ulike prisområder. Mapbox – kart og adressesøk; adresser kobles til koordinater som sendes videre til de andre API-ene.",
+        },
+        {
+          h: "RESULTAT",
+          p: "Resultatet ble SolMate: en app som anslår den mulige strømproduksjonen fra solcellepaneler basert på brukerens bolig, og gir et konkret grunnlag for å avgjøre om en solcelleinvestering lønner seg. Ved å kombinere brukersentrert innsiktsarbeid med smidig prosjektstyring endte vi opp med en løsning tilpasset et bredt spekter av brukere, ikke bare dem med forkunnskaper om solenergi. Prosjektet ga meg verdifull erfaring med å jobbe i et tverrfaglig team gjennom en hel produktutviklingssyklus, fra brukerinnsikt og kravspesifikasjon til implementasjon og evaluering.",
+        },
+      ],
+      specs: [
+        ["ROLLE", "Designer"],
+        ["KONTEKST", "IN2000 – Software Engineering med prosjektarbeid"],
+        ["PERIODE", "2025"],
+        ["TEAM", "Gruppe"],
+        ["STATUS", "Fullført"],
+      ],
+    },
   },
   {
     title: "My Website",
     year: "2025/2026",
     exposure: "f/4 · 1/125 · ISO 200",
     thumb: "/ANlogo.png",
-    images: ["/ANlogo.png"],
+    images: [
+      "/alliananaz/laptop-front-home.webp",
+      "/alliananaz/laptop-angled-resume.webp",
+    ],
+    padded: true,
+    // How the site looked before the redesign, shown below the description.
+    extra: {
+      h: "THE FIRST VERSION",
+      file: "OLD_SITE.JPG",
+      images: [
+        "/alliananaz/old/laptop-welcome-front.webp",
+        "/alliananaz/old/laptop-portfolio-angled-2.webp",
+      ],
+    },
     body: [
       {
         h: "ABOUT THE PROJECT",
@@ -169,13 +284,46 @@ const PROJECTS = [
     ],
     repo: "https://github.com/Alliananaz/Alliananaz.github.io",
     live: "https://alliananaz.github.io/",
+    no: {
+      title: "Min nettside",
+      extra: { h: "FØRSTE VERSJON" },
+      body: [
+        {
+          h: "OM PROSJEKTET",
+          p: "Sommeren 2025 ville jeg lage min egen porteføljenettside som et personlig sommerprosjekt – mitt aller første i den størrelsen. Målet var todelt: å lage en portefølje som gjenspeilet hvem jeg er, med fotografi som gjennomgående tema, og samtidig lære meg React og Tailwind CSS fra bunnen av, verktøy jeg aldri hadde brukt før. Utfordringen var både teknisk (å sette seg inn i nye rammeverk uten forkunnskaper) og designmessig (å gjøre fotokonseptet om til en navigasjonsløsning som var mer enn bare pynt).",
+        },
+        {
+          h: "PROSESS",
+          p: [
+            "Jeg startet helt fra bunnen av uten bruk av KI, og lærte meg det grunnleggende i React og Tailwind CSS underveis ved hjelp av YouTube-videoer og andre ressurser. Parallelt jobbet jeg med å gjøre fotometaforen om til konkret interaksjonsdesign, og landet på et digitalkamera som det sentrale navigasjonselementet på forsiden, der knappene fungerer som «filtre» brukeren velger for å utforske prosjekter og CV – akkurat som å velge innstillinger på et ekte kamera.",
+            "Da jeg hadde et fungerende grunnlag, begynte jeg å bruke KI som et verktøy for å gå gjennom koden min: sjekke at løsningene var gode og optimale, og forbedre effektiviteten ytterligere. Dette ga meg også bedre forståelse av beste praksis i React, siden jeg lærte underveis i utviklingen i stedet for på forhånd.",
+          ],
+        },
+        {
+          h: "RESULTAT",
+          p: "Resultatet er en personlig og helhetlig portefølje der fototemaet går igjen i både det visuelle uttrykket og interaksjonsdesignet, med det interaktive kameraet som et gjenkjennelig og minneverdig navigasjonselement. Nettsiden er ikke helt ferdig ennå, og det er fortsatt ting jeg vil forbedre, men jeg er stolt av den som mitt første selvstendige sommerprosjekt.",
+        },
+      ],
+      specs: [
+        ["ROLLE", "Design + utvikling"],
+        ["KONTEKST", "Personlig prosjekt"],
+        ["PERIODE", "2025/2026"],
+        ["TEAM", "Alene"],
+        ["STATUS", "Live · under arbeid"],
+      ],
+    },
   },
   {
     title: "Milk Carton",
     year: "2024",
     exposure: "f/5.6 · 1/250 · ISO 100",
     thumb: milkcarton_tn,
-    images: [milkcarton_tn, milkcarton_crop],
+    images: [
+      milkcarton_tn,
+      "/milkcarton/arduino-box-cutout.webp",
+      "/milkcarton/circuit-diagram.webp",
+    ],
+    padded: true,
     body: [
       {
         h: "ABOUT THE PROJECT",
@@ -201,6 +349,32 @@ const PROJECTS = [
       ["STATUS", "Completed"],
     ],
     info: "https://www.uio.no/studier/emner/matnat/ifi/IN1060/v24/prosjektgrupper/innotink/",
+    no: {
+      title: "Melkekartong",
+      body: [
+        {
+          h: "OM PROSJEKTET",
+          p: "Prosjektet «Smart melkekartong» ble utviklet av gruppen min, Innotink, i emnet IN1060 – Bruksorientert design. Emnet krever at studentene designer en løsning med Arduino som sentral komponent, knyttet til det overordnede temaet «interaksjon uten skjerm». Målgruppen vår var baristaer som jobber frivillig på Escape, og vi skulle samarbeide tett med denne brukergruppen gjennom hele prosjektet for samskaping og gjensidig læring. Prosjektet vokste ut av et hverdagsproblem på en travel kafé: å først oppdage at melken er tom når man trenger den, og å måtte sjekke flere kartonger for hånd for å holde oversikten – spesielt kritisk når melk er en så sentral ingrediens i kaffe og te.",
+        },
+        {
+          h: "PROSESS",
+          p: [
+            "Vi jobbet brukersentrert og iterativt gjennom hele prosjektet. I idéfasen brukte vi «stamp sketching» for å lage mange små skisser på kort tid og åpne for ulike interaksjonsmekanismer knyttet til Av/På. De første konseptene våre var basert på enkle knapper, men vi innså at vi måtte tenke videre, og endte til slutt opp med å gå tilbake til en idé vi hadde vurdert tidligere.",
+            "Løsningen ble å koble LED-lys til vektsensorer, én sensor per melketype, slik at systemet automatisk kunne registrere endringer i beholdningen uten at brukeren måtte gjøre noe. Til formen valgte vi en melkekartong som designkonsept – et bevisst valg for å få et dekorativt og unikt design som også tydelig viste hva artefaktet handlet om. Vi designet kartongen med ett ikon per melketype, med navnet under for tydelighet.",
+          ],
+        },
+        {
+          h: "RESULTAT",
+          p: "Resultatet ble en fungerende fysisk prototype bygget rundt Arduino som lar baristaene på kafeen holde oversikt over melkenivået for flere melketyper samtidig, gjennom et system av opplyste ikoner og et rødt varsellys. Ved å koble vektsensorer til LED-lys gjorde vi «Av/På»-konseptet konkret og intuitivt: ikonene lyser så lenge det er nok melk igjen og slukkes når den går tom, mens varsellyset gir et tydelig ekstra signal om at det må fylles på. Den dekorative melkekartongformen gjorde også at artefaktet passet naturlig inn i kafémiljøet det var laget for. Prosjektet ga meg praktisk erfaring med fysisk interaksjonsdesign gjennom en ekte brukersentrert prosess – fra tett samarbeid med en reell brukergruppe, via idéutvikling med stamp sketching, til en teknisk løsning forankret i konkrete brukerbehov.",
+        },
+      ],
+      specs: [
+        ["KONTEKST", "IN1060 – Bruksorientert design"],
+        ["PERIODE", "2024"],
+        ["TEAM", "Innotink"],
+        ["STATUS", "Fullført"],
+      ],
+    },
   },
   {
     title: "Dino Game",
@@ -225,6 +399,25 @@ const PROJECTS = [
       ["TEAM", "Solo"],
       ["STATUS", "Completed"],
     ],
+    no: {
+      title: "Dino-spill",
+      body: [
+        {
+          h: "OM PROSJEKTET",
+          p: "Dino-spill er et spill jeg utviklet som en del av en oppgave i IT2 på videregående, inspirert av Googles ikoniske dinosaurspill.",
+        },
+        {
+          h: "MIN ROLLE",
+          p: "Laget alene – kodet i Python med Pygame og programmert i Thonny.",
+        },
+      ],
+      specs: [
+        ["ROLLE", "Utvikling"],
+        ["PERIODE", "2022"],
+        ["TEAM", "Alene"],
+        ["STATUS", "Fullført"],
+      ],
+    },
   },
   {
     title: "X-Hotel Website",
@@ -245,8 +438,76 @@ const PROJECTS = [
       ["TEAM", "Solo"],
       ["STATUS", "Completed"],
     ],
+    no: {
+      title: "X-Hotel-nettside",
+      body: [
+        {
+          h: "OM PROSJEKTET",
+          p: "X Hotel er en nettside jeg utviklet som en oppgave i IT1 på videregående. Den er kodet i Visual Studio Code med HTML og CSS.",
+        },
+      ],
+      specs: [
+        ["ROLLE", "Design + utvikling"],
+        ["PERIODE", "2021"],
+        ["TEAM", "Alene"],
+        ["STATUS", "Fullført"],
+      ],
+    },
   },
 ];
+
+/* A project in the chosen language: the `no` block's fields replace the
+   English ones, and `extra` is merged one level deep so only its heading
+   needs translating. */
+function localize(project, lang) {
+  const o = lang === "no" && project.no;
+  if (!o) return project;
+  return {
+    ...project,
+    ...o,
+    extra: project.extra && { ...project.extra, ...o.extra },
+  };
+}
+
+/* Interface text for each language. */
+const UI = {
+  en: {
+    heading: "projects",
+    frames: (n) => `${n} frames`,
+    home: "◀ HOME",
+    light: "☀ LIGHT",
+    dark: "☾ DARK",
+    toTheme: (dark) => `Switch to ${dark ? "light" : "dark"} mode`,
+    browse: "◀ ▶ BROWSE THE ROLL",
+    frame: "FRAME",
+    project: "Project",
+    tools: "TOOLS",
+    code: "CODE ↗",
+    live: "VIEW LIVE ↗",
+    info: "MORE INFO ↗",
+    prev: "Previous image",
+    next: "Next image",
+    roll: (n) => `ROLL 02 · ${n} EXP`,
+  },
+  no: {
+    heading: "prosjekter",
+    frames: (n) => `${n} bilder`,
+    home: "◀ HJEM",
+    light: "☀ LYS",
+    dark: "☾ MØRK",
+    toTheme: (dark) => `Bytt til ${dark ? "lys" : "mørk"} modus`,
+    browse: "◀ ▶ BLA GJENNOM RULLEN",
+    frame: "BILDE",
+    project: "Prosjekt",
+    tools: "VERKTØY",
+    code: "KODE ↗",
+    live: "SE NETTSIDEN ↗",
+    info: "MER INFO ↗",
+    prev: "Forrige bilde",
+    next: "Neste bilde",
+    roll: (n) => `RULL 02 · ${n} BILDER`,
+  },
+};
 
 const COLS = 6;
 const pad = (n) => String(n).padStart(2, "0");
@@ -272,7 +533,7 @@ function Sprockets({ count = 26, className = "" }) {
 /* Image, or the project title on the empty fill when there is none. */
 function Picture({ src, title, fill, alt = "" }) {
   if (src) {
-    return <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />;
+    return <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-contain" />;
   }
   return (
     <span
@@ -285,19 +546,27 @@ function Picture({ src, title, fill, alt = "" }) {
 
 /* The print's image. With more than one shot it steps through them while the
    pointer rests on it, crossfading between stacked images, and returns to the
-   first shot when the pointer leaves. Keyed by project, so switching frames
+   first shot when the pointer leaves. ◀ / ▶ buttons on the image step through
+   the shots by hand (the only way on touch screens). Keyed by project, so switching frames
    always starts on shot 1. */
-function Gallery({ project, file }) {
-  const images = project.images || [];
+function Gallery({ images = [], title, padded, file, exposure, labels = UI.en }) {
   const [shot, setShot] = useState(0);
   const [hovering, setHovering] = useState(false);
   const many = images.length > 1;
 
+  // A timeout keyed on the shot, so a manual step also restarts the countdown
+  // and the next automatic step never lands right after a click.
   useEffect(() => {
     if (!hovering || !many) return;
-    const id = setInterval(() => setShot((i) => (i + 1) % images.length), 1400);
-    return () => clearInterval(id);
-  }, [hovering, many, images.length]);
+    const id = setTimeout(() => setShot((i) => (i + 1) % images.length), 3000);
+    return () => clearTimeout(id);
+  }, [hovering, many, images.length, shot]);
+
+  const step = (d) => setShot((i) => (i + d + images.length) % images.length);
+  const ARROW =
+    "absolute top-1/2 z-10 flex h-10 w-6 -translate-y-1/2 cursor-pointer items-center justify-center " +
+    "rounded-md border border-white/20 bg-[rgba(31,32,26,.3)] backdrop-blur-sm text-[10px] text-[#f2f0e2] transition-colors " +
+    "hover:border-amber hover:text-amber focus-visible:ring-2 focus-visible:ring-amber focus-visible:outline-none";
 
   return (
     <>
@@ -309,26 +578,47 @@ function Gallery({ project, file }) {
           setShot(0);
         }}
       >
-        {images.length === 0 && <Picture title={project.title} fill="bg-slot" />}
+        {images.length === 0 && <Picture title={title} fill="bg-slot" />}
         {images.map((src, i) => (
           <img
             key={src}
             src={src}
-            alt={i === shot ? project.title : ""}
+            alt={i === shot ? title : ""}
             aria-hidden={i !== shot}
             className={
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none " +
+              "absolute inset-0 h-full w-full object-contain transition-opacity duration-300 motion-reduce:transition-none " +
+              (padded ? "p-3 sm:p-5 " : "") +
               (i === shot ? "opacity-100" : "opacity-0")
             }
           />
         ))}
+        {many && (
+          <>
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label={labels.prev}
+              className={`${ARROW} left-2`}
+            >
+              ◀
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label={labels.next}
+              className={`${ARROW} right-2`}
+            >
+              ▶
+            </button>
+          </>
+        )}
       </div>
       <div className="flex items-center justify-between gap-4 text-[9px] tracking-[.14em] text-ink-dim">
         <span>
           {file}
           {many && ` · ${shot + 1}/${images.length}`}
         </span>
-        {project.exposure && <span>{project.exposure}</span>}
+        {exposure && <span>{exposure}</span>}
       </div>
     </>
   );
@@ -338,8 +628,11 @@ export default function Portfolio() {
   const [selected, setSelected] = useState(0);
   // Site-wide light/dark choice, shared with the home and CV pages.
   const [dark, toggleTheme] = useCameraTheme();
+  // Site-wide language choice (Norwegian by default), shared the same way.
+  const [lang, toggleLang] = useLanguage();
+  const t = UI[lang];
   const count = PROJECTS.length;
-  const project = PROJECTS[selected];
+  const project = localize(PROJECTS[selected], lang);
 
   // ← / → step through the roll and wrap at both ends.
   useEffect(() => {
@@ -396,16 +689,16 @@ export default function Portfolio() {
               2026
             </span>
             <h1 className="text-2xl leading-tight tracking-[.05em] uppercase sm:text-3xl sm:leading-none">
-              projects
+              {t.heading}
             </h1>
             <p className="text-[12px] tracking-[.06em] text-chrome-dark sm:text-[13px] sm:tracking-[.1em]">
-              {count} frames
+              {t.frames(count)}
             </p>
           </div>
 
           <nav className="flex shrink-0 flex-wrap items-center gap-2">
             <Link to="/" className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}>
-              ◀ HOME
+              {t.home}
             </Link>
             <Link to="/resume" className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}>
               CV
@@ -414,11 +707,16 @@ export default function Portfolio() {
               type="button"
               onClick={toggleTheme}
               aria-pressed={dark}
-              aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
+              aria-label={t.toTheme(dark)}
               className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}
             >
-              {dark ? "☀ LIGHT" : "☾ DARK"}
+              {dark ? t.light : t.dark}
             </button>
+            <LangToggle
+              lang={lang}
+              onToggle={toggleLang}
+              className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}
+            />
           </nav>
         </header>
 
@@ -437,15 +735,16 @@ export default function Portfolio() {
                 <Sprockets count={holes} className="pb-1.5" />
 
                 <div className="grid grid-cols-6 gap-1 px-1.5 max-sm:flex">
-                  {PROJECTS.map((p, i) => {
+                  {PROJECTS.map((raw, i) => {
+                    const p = localize(raw, lang);
                     const active = i === selected;
                     return (
                       <button
-                        key={p.title}
+                        key={raw.title}
                         ref={(el) => (frameRefs.current[i] = el)}
                         type="button"
                         onClick={() => setSelected(i)}
-                        aria-label={`Project ${pad(i + 1)}: ${p.title}`}
+                        aria-label={`${t.project} ${pad(i + 1)}: ${p.title}`}
                         aria-pressed={active}
                         className={
                           "relative m-0 block aspect-[3/2] cursor-pointer overflow-hidden border-0 bg-frame p-0 " +
@@ -483,9 +782,9 @@ export default function Portfolio() {
 
           {/* ---------------- Strip caption ---------------- */}
           <div className="flex items-center justify-between px-1 text-[9px] tracking-cap text-chrome">
-            <span>◀ ▶ BROWSE THE ROLL</span>
+            <span>{t.browse}</span>
             <span aria-live="polite">
-              FRAME {pad(selected + 1)} / {pad(count)}
+              {t.frame} {pad(selected + 1)} / {pad(count)}
             </span>
           </div>
 
@@ -501,7 +800,15 @@ export default function Portfolio() {
             }
           >
             <div className="flex flex-col gap-2">
-              <Gallery key={selected} project={project} file={file} />
+              <Gallery
+                key={selected}
+                images={project.images}
+                title={project.title}
+                padded={project.padded}
+                file={file}
+                exposure={project.exposure}
+                labels={t}
+              />
             </div>
 
             <div className="flex flex-wrap items-start gap-x-9 gap-y-7">
@@ -543,7 +850,7 @@ export default function Portfolio() {
                   (dark ? "bg-sprocket/5" : "bg-paper2")
                 }
               >
-                <span className="text-[10px] tracking-cap text-ink-dim">TOOLS</span>
+                <span className="text-[10px] tracking-cap text-ink-dim">{t.tools}</span>
 
                 {project.tags?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
@@ -578,7 +885,7 @@ export default function Portfolio() {
                         rel="noopener"
                         className="border border-ink/25 bg-paper/60 px-3 py-1.5 text-[10px] tracking-[.16em] text-chrome-dark transition-colors hover:text-amber"
                       >
-                        CODE ↗
+                        {t.code}
                       </a>
                     )}
                     {project.live && (
@@ -588,7 +895,7 @@ export default function Portfolio() {
                         rel="noopener"
                         className="border border-amber bg-amber/15 px-3 py-1.5 text-[10px] tracking-[.16em] text-amber-tx transition-colors hover:text-amber"
                       >
-                        VIEW LIVE ↗
+                        {t.live}
                       </a>
                     )}
                     {project.info && (
@@ -598,19 +905,40 @@ export default function Portfolio() {
                         rel="noopener"
                         className="border border-ink/25 bg-paper/60 px-3 py-1.5 text-[10px] tracking-[.16em] text-chrome-dark transition-colors hover:text-amber"
                       >
-                        MORE INFO ↗
+                        {t.info}
                       </a>
                     )}
                   </div>
                 )}
               </aside>
             </div>
+
+            {/* Optional second slideshow below the description. */}
+            {project.extra && (
+              <section className="flex flex-col gap-2.5">
+                <div className="h-px bg-ink/20" />
+                <h3 className="pt-2 text-[11px] font-normal tracking-cap text-amber-text">
+                  {project.extra.h}
+                </h3>
+                {/* Smaller than the main print, so it reads as secondary. */}
+                <div className="mx-auto flex w-full max-w-xl flex-col gap-2">
+                  <Gallery
+                    key={`extra-${selected}`}
+                    images={project.extra.images}
+                    title={`${project.title}: ${project.extra.h.toLowerCase()}`}
+                    padded={project.padded}
+                    file={project.extra.file}
+                    labels={t}
+                  />
+                </div>
+              </section>
+            )}
           </article>
         </div>
 
         {/* ---------------- Footer ---------------- */}
         <footer className="flex flex-col gap-1 text-[11px] tracking-[.16em] text-chrome-light sm:flex-row sm:justify-between sm:gap-4 sm:text-[12px] sm:tracking-[.22em]">
-          <span>DSC-AN14 · ROLL 02 · {count} EXP</span>
+          <span>DSC-AN14 · {t.roll(count)}</span>
           <span>© {new Date().getFullYear()} Alliana Nazareno</span>
         </footer>
       </div>

@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import useCameraTheme from "../../hooks/useCameraTheme";
+import useLanguage from "../../hooks/useLanguage";
+import LangToggle from "../../components/LangToggle";
 
 /* ----------------------------------------------------------------------------
    CV content. Every count on the page (EXP badges, the footer total) is
@@ -42,8 +44,17 @@ const SECTIONS = [
   },
   {
     title: "Projects",
-    span: "2021 — 2025",
+    span: "2021 — 2026",
     entries: [
+      {
+        title: "Edutopia",
+        sub: "React · JavaScript · DHIS2 · Figma · Claude",
+        when: "2026",
+        tag: "IN5320",
+        bullets: [
+          "Developed a DHIS2 web app for school inspectors in a group project (IN5320). Inspectors can run inspections, count school resources and request resources from nearby schools. I worked on coding, design and user testing, and I led the code refactoring.",
+        ],
+      },
       {
         title: "SolMate",
         sub: "Kotlin · Jetpack Compose · Android Studio · Figma",
@@ -98,12 +109,12 @@ const SECTIONS = [
       {
         title: "Teaching Assistant / Grader",
         sub: "University of Oslo",
-        when: "Aug 2026 – Present",
+        when: "Aug 2026 – Nov 2026",
         tag: "OSLO",
         bullets: [
-          "Teaches seminar groups in IN1020 – Introduction to Computer Technology.",
-          "Explains course material from the lectures and helps with mandatory assignments.",
-          "Grades student submissions and gives constructive feedback.",
+          "Taught seminar groups in IN1020 – Introduction to Computer Technology.",
+          "Explained course material from the lectures and helped with mandatory assignments.",
+          "Graded student submissions and gave constructive feedback.",
         ],
       },
       {
@@ -179,9 +190,199 @@ const SECTIONS = [
   },
 ];
 
-/* Contact line — each item stays together as one non-breaking chip. */
+/* The same CV in Norwegian. Keep it in step with SECTIONS above: same
+   sections, same entries, same order. */
+const SECTIONS_NO = [
+  {
+    title: "Ferdigheter",
+    span: "",
+    entries: [
+      { sub: "Python · Java · JavaScript/TypeScript · Kotlin", when: "", tag: "KODE", bullets: [] },
+      { sub: "HTML · CSS · Tailwind CSS · React · Next.js", when: "", tag: "WEB", bullets: [] },
+      { sub: "VS Code · Android Studio · Thonny · Figma · Canva", when: "", tag: "VERKTØY", bullets: [] },
+      { sub: "Norsk · Engelsk · Filippinsk (tagalog)", when: "", tag: "SPRÅK", bullets: [] },
+    ],
+  },
+  {
+    title: "Prosjekter",
+    span: "2021 — 2026",
+    entries: [
+      {
+        title: "Edutopia",
+        sub: "React · JavaScript · DHIS2 · Figma · Claude",
+        when: "2026",
+        tag: "IN5320",
+        bullets: [
+          "Utviklet en DHIS2-webapp i et gruppeprosjekt (IN5320) for skoleinspektører, med inspeksjoner, ressurstelling og forespørsler om ressurser mellom skoler. Bidro innen koding, design og brukertester, og ledet refaktoreringen av koden.",
+        ],
+      },
+      {
+        title: "SolMate",
+        sub: "Kotlin · Jetpack Compose · Android Studio · Figma",
+        when: "2025",
+        tag: "IN2000",
+        bullets: [
+          "Utviklet en Android-app i et gruppeprosjekt (IN2000) som anslår strømproduksjon fra solcellepaneler. Gjennomførte brukerintervjuer og -tester, og jobbet smidig med Kanban/Scrum.",
+        ],
+      },
+      {
+        title: "Alliananaz-nettside",
+        sub: "React · JavaScript · HTML · Tailwind CSS · Claude Design · Claude Code",
+        when: "2025",
+        tag: "PERSONLIG",
+        bullets: [
+          "Designet og utviklet en portefølje- og CV-nettside som et personlig prosjekt, med kamera og fotografi som gjennomgående tema. Publisert på GitHub.",
+        ],
+      },
+      {
+        title: "Melkekartong",
+        sub: "Arduino Uno · C++ · Tinkercad · Figma",
+        when: "2024",
+        tag: "IN1060",
+        bullets: [
+          "Designet og utviklet en fysisk prototype i team for IN1060 (tema «Av/På»). Artefaktet varsler brukerne om lavt eller tomt nivå av ulike melketyper via opplyste ikoner, med sensorbasert vektmåling og tilbakestillingsfunksjoner.",
+        ],
+      },
+      {
+        title: "Dino-spill",
+        sub: "Python · Pygame",
+        when: "2022",
+        tag: "IT2",
+        bullets: [
+          "Spill inspirert av Googles dinosaurspill, laget som en oppgave i IT2 og programmert i Thonny.",
+        ],
+      },
+      {
+        title: "X-Hotel-nettside",
+        sub: "HTML · CSS",
+        when: "2021",
+        tag: "IT1",
+        bullets: [
+          "Nettside utviklet som en oppgave i IT1, kodet i Visual Studio Code med HTML og CSS.",
+        ],
+      },
+    ],
+  },
+  {
+    title: "Arbeidserfaring",
+    span: "2023 — NÅ",
+    entries: [
+      {
+        title: "Gruppelærer / retter",
+        sub: "Universitetet i Oslo",
+        when: "aug. 2026 – nov. 2026",
+        tag: "OSLO",
+        bullets: [
+          "Underviste seminargrupper i IN1020 – Introduksjon til datateknologi.",
+          "Forklarte pensum fra forelesningene og hjalp med obligatoriske oppgaver.",
+          "Rettet studentenes innleveringer og ga konstruktive tilbakemeldinger.",
+        ],
+      },
+      {
+        title: "Gruppelærer / retter",
+        sub: "Universitetet i Oslo",
+        when: "jan. 2026 – mai 2026",
+        tag: "OSLO",
+        bullets: [
+          "Underviste seminargrupper i IN2000 – Software Engineering med prosjektarbeid.",
+          "Veiledet 8–10 prosjektteam gjennom semesteret.",
+          "Rettet studentenes innleveringer og ga konstruktive tilbakemeldinger.",
+        ],
+      },
+      {
+        title: "Servitør (deltid)",
+        sub: "Sabi Sushi — Fornebu og Storo",
+        when: "aug. 2023 – nå",
+        tag: "FORNEBU · STORO",
+        bullets: [
+          "Tar imot bestillinger, serverer og håndterer betaling og kasseoppgjør, med fokus på god kundeservice.",
+        ],
+      },
+    ],
+  },
+  {
+    title: "Utdanning",
+    span: "2023 — 2028",
+    entries: [
+      {
+        title: "Master i digitalisering i helsesektoren: informatikk",
+        sub: "Universitetet i Oslo",
+        when: "aug. 2026 – juni 2028",
+        tag: "MASTER",
+        bullets: [],
+      },
+      {
+        title: "Bachelor i informatikk: design, bruk, interaksjon",
+        sub: "Universitetet i Oslo",
+        when: "aug. 2023 – juni 2026",
+        tag: "BACHELOR",
+        bullets: [
+          "Tverrfaglig studieprogram i skjæringspunktet mellom design, programmering og brukerorientert utvikling.",
+        ],
+      },
+    ],
+  },
+  {
+    title: "Verv og frivillighet",
+    span: "2025 — 2026",
+    entries: [
+      {
+        title: "Styremedlem",
+        sub: "VIFI – Volleyballklubben ved Institutt for informatikk",
+        when: "feb. – juni 2026",
+        tag: "OSLO",
+        bullets: [],
+      },
+      {
+        title: "Frivillig",
+        sub: "JavaZone 2025 – logistikk og deltakerservice (Overflow)",
+        when: "sep. 2025",
+        tag: "LILLESTRØM",
+        bullets: [],
+      },
+      {
+        title: "Frivillig",
+        sub: "Jentedagen 2025 – omvisninger og informasjon til deltakerne",
+        when: "aug. 2025",
+        tag: "OSLO",
+        bullets: [],
+      },
+    ],
+  },
+];
+
+/* Interface text for each language. */
+const UI = {
+  en: {
+    home: "◀ HOME",
+    projects: "PROJECTS",
+    fullRoll: "FULL ROLL",
+    light: "☀ LIGHT",
+    dark: "☾ DARK",
+    toTheme: (dark) => `Switch to ${dark ? "light" : "dark"} mode`,
+    exp: (n) => `${n} EXP`,
+    edgeFull: (n) => `FULL ROLL · ${n} EXP`,
+    edgeOpen: (open, all) => `${open}/${all} FRAMES OPEN`,
+    references: "References available upon request",
+  },
+  no: {
+    home: "◀ HJEM",
+    projects: "PROSJEKTER",
+    fullRoll: "HELE RULLEN",
+    light: "☀ LYS",
+    dark: "☾ MØRK",
+    toTheme: (dark) => `Bytt til ${dark ? "lys" : "mørk"} modus`,
+    exp: (n) => `${n} BILDER`,
+    edgeFull: (n) => `HELE RULLEN · ${n} BILDER`,
+    edgeOpen: (open, all) => `${open}/${all} BILDER ÅPNE`,
+    references: "Referanser oppgis på forespørsel",
+  },
+};
+
+/* Contact line — each item stays together as one non-breaking chip. A label
+   is a string, or { en, no } when it differs by language. */
 const CONTACT = [
-  { label: "14 May 2004" },
+  { label: { en: "14 May 2004", no: "14. mai 2004" } },
   { label: "+47 46537422", href: "tel:+4746537422" },
   { label: "alliana.nazareno@gmail.com", href: "mailto:alliana.nazareno@gmail.com" },
   { label: "GitHub", href: "https://github.com/alliananaz", external: true },
@@ -211,21 +412,26 @@ function Sprockets({ className = "" }) {
 }
 
 export default function CVPage() {
-  // Track which sections are collapsed. Empty set = the whole roll is open.
+  // Track which sections are collapsed, by position, so the state survives a
+  // language switch. Empty set = the whole roll is open.
   const [collapsed, setCollapsed] = useState(() => new Set());
 
   // Site-wide light/dark choice, shared with the home and Projects pages.
   const [dark, toggleTheme] = useCameraTheme();
+  // Site-wide language choice (Norwegian by default), shared the same way.
+  const [lang, toggleLang] = useLanguage();
+  const t = UI[lang];
+  const SECTIONS_L = lang === "no" ? SECTIONS_NO : SECTIONS;
 
   const sectionCount = SECTIONS.length;
   const total = SECTIONS.reduce((n, s) => n + s.entries.length, 0);
   const allOpen = collapsed.size === 0;
   const openCount = sectionCount - collapsed.size;
 
-  const toggle = useCallback((title) => {
+  const toggle = useCallback((index) => {
     setCollapsed((prev) => {
       const next = new Set(prev);
-      next.has(title) ? next.delete(title) : next.add(title);
+      next.has(index) ? next.delete(index) : next.add(index);
       return next;
     });
   }, []);
@@ -241,9 +447,7 @@ export default function CVPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [reopenAll]);
 
-  const edgeCode = allOpen
-    ? `FULL ROLL · ${total} EXP`
-    : `${openCount}/${sectionCount} FRAMES OPEN`;
+  const edgeCode = allOpen ? t.edgeFull(total) : t.edgeOpen(openCount, sectionCount);
 
   return (
     <div
@@ -269,6 +473,7 @@ export default function CVPage() {
             <div className="flex flex-wrap items-center text-[12px] tracking-[.06em] text-chrome-dark sm:text-[13px] sm:tracking-[.1em]">
               {CONTACT.map((item, i) => {
                 const last = i === CONTACT.length - 1;
+                const label = typeof item.label === "string" ? item.label : item.label[lang];
                 const inner = item.href ? (
                   <a
                     href={item.href}
@@ -277,10 +482,10 @@ export default function CVPage() {
                       : {})}
                     className="text-amber-text hover:text-amber"
                   >
-                    {item.label}
+                    {label}
                   </a>
                 ) : (
-                  item.label
+                  label
                 );
                 return (
                   <span key={i} className="whitespace-nowrap">
@@ -294,10 +499,10 @@ export default function CVPage() {
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Link to="/" className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}>
-              ◀ HOME
+              {t.home}
             </Link>
             <Link to="/projects" className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}>
-              PROJECTS
+              {t.projects}
             </Link>
             <button
               type="button"
@@ -309,36 +514,41 @@ export default function CVPage() {
                   : " border-ink/25 bg-paper/60 text-chrome-dark")
               }
             >
-              FULL ROLL
+              {t.fullRoll}
             </button>
             <button
               type="button"
               onClick={toggleTheme}
               aria-pressed={dark}
-              aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
+              aria-label={t.toTheme(dark)}
               className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}
             >
-              {dark ? "☀ LIGHT" : "☾ DARK"}
+              {dark ? t.light : t.dark}
             </button>
+            <LangToggle
+              lang={lang}
+              onToggle={toggleLang}
+              className={`${CTRL} border-ink/25 bg-paper/60 text-chrome-dark`}
+            />
           </div>
         </header>
 
         {/* ---------------- Sections ---------------- */}
         <div className="mt-8 flex flex-col gap-[22px]">
-          {SECTIONS.map((section, sIndex) => {
-            const isOpen = !collapsed.has(section.title);
+          {SECTIONS_L.map((section, sIndex) => {
+            const isOpen = !collapsed.has(sIndex);
             const frame = String(sIndex + 1).padStart(2, "0");
             const panelId = `frame-${frame}`;
 
             return (
               <section
-                key={section.title}
+                key={sIndex}
                 className={`flex flex-col ${isOpen ? "gap-3.5" : "gap-0"}`}
               >
                 {/* --- Filmstrip divider --- */}
                 <button
                   type="button"
-                  onClick={() => toggle(section.title)}
+                  onClick={() => toggle(sIndex)}
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   className="block w-full bg-film py-[7px] text-left shadow-strip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
@@ -383,7 +593,7 @@ export default function CVPage() {
                         counter being squeezed out on top of them at 320px. */}
                     <div className="flex shrink-0 grow basis-auto items-center justify-end bg-sprocket/5 px-2 text-[10px] tracking-[.16em] text-edge sm:px-3.5">
                       <span className="flex shrink-0 items-center gap-2.5">
-                        <span>{section.entries.length} EXP</span>
+                        <span>{t.exp(section.entries.length)}</span>
                         <span
                           className={
                             "inline-block text-amber transition-transform duration-300 " +
@@ -474,7 +684,7 @@ export default function CVPage() {
         {/* ---------------- Footer ---------------- */}
         <footer className="flex flex-col gap-1 text-[11px] tracking-[.16em] text-chrome-light sm:flex-row sm:justify-between sm:gap-4 sm:text-[12px] sm:tracking-[.22em]">
           <span>DSC-AN14 · {edgeCode}</span>
-          <span>References available upon request</span>
+          <span>{t.references}</span>
         </footer>
       </div>
     </div>
